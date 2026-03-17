@@ -54,8 +54,10 @@ export default function AnimatedTitle() {
   const menuRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const menuTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const darkModeTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const menuOpenRef = useRef(false);
   const leftHoverEnabledRef = useRef(false);
+  const overDarkRef = useRef(false);
 
   const { trigger } = useWebHaptics();
 
@@ -318,11 +320,73 @@ export default function AnimatedTitle() {
           );
         menuTimelineRef.current = menuTl;
 
+        const darkTl = gsap.timeline({ paused: true });
+        darkTl
+          .to(
+            rootRef.current,
+            { color: '#fff', duration: 0.3, ease: 'power2.out' },
+            0
+          )
+          .to(
+            backgroundBlockRef.current,
+            {
+              backgroundColor: 'rgba(0,0,0,0.2)',
+              duration: 0.3,
+              ease: 'power2.out',
+            },
+            0
+          )
+          .to(
+            plusButtonRef.current,
+            { color: '#fff', duration: 0.3, ease: 'power2.out' },
+            0
+          )
+          .to(
+            '.title-menu-item',
+            { color: '#fff', duration: 0.3, ease: 'power2.out' },
+            0
+          );
+        darkModeTimelineRef.current = darkTl;
+
         return tl;
       };
 
       let tl = buildTimeline();
       let lastViewportWidth = window.innerWidth;
+
+      const darkElements = document.querySelectorAll(
+        '[data-feed-theme="dark"]'
+      );
+      let darkRafId = 0;
+      const checkDarkOverlap = () => {
+        if (!backgroundBlockRef.current || !leftHoverEnabledRef.current) {
+          if (overDarkRef.current) {
+            overDarkRef.current = false;
+            darkModeTimelineRef.current?.reverse();
+          }
+          return;
+        }
+        const bgRect = backgroundBlockRef.current.getBoundingClientRect();
+        let overlapping = false;
+        for (const el of darkElements) {
+          const elRect = el.getBoundingClientRect();
+          if (elRect.height === 0) continue;
+          if (bgRect.bottom > elRect.top && bgRect.top < elRect.bottom) {
+            overlapping = true;
+            break;
+          }
+        }
+        if (overlapping !== overDarkRef.current) {
+          overDarkRef.current = overlapping;
+          if (overlapping) darkModeTimelineRef.current?.play();
+          else darkModeTimelineRef.current?.reverse();
+        }
+      };
+      const onScrollDark = () => {
+        cancelAnimationFrame(darkRafId);
+        darkRafId = requestAnimationFrame(checkDarkOverlap);
+      };
+      window.addEventListener('scroll', onScrollDark, { passive: true });
 
       const recalc = () => {
         if (menuOpenRef.current) {
@@ -330,6 +394,8 @@ export default function AnimatedTitle() {
           menuOpenRef.current = false;
         }
         menuTimelineRef.current?.kill();
+        darkModeTimelineRef.current?.kill();
+        overDarkRef.current = false;
         tl?.kill();
         tl = buildTimeline();
         ScrollTrigger.refresh();
@@ -353,12 +419,15 @@ export default function AnimatedTitle() {
       return () => {
         window.removeEventListener('resize', handleResize);
         window.removeEventListener('orientationchange', recalc);
+        window.removeEventListener('scroll', onScrollDark);
+        cancelAnimationFrame(darkRafId);
         leftHoverEnabledRef.current = false;
         if (plusButtonRef.current) {
           gsap.set(plusButtonRef.current, { pointerEvents: 'none' });
         }
         const h1 = rootRef.current?.closest('h1') as HTMLElement | null;
         if (h1) unpinH1(h1);
+        darkModeTimelineRef.current?.kill();
         menuTimelineRef.current?.kill();
         tl?.kill();
       };
@@ -487,3 +556,5 @@ export default function AnimatedTitle() {
     </span>
   );
 }
+
+// blur(5px) invert(0.35) brightness(1.4) sepia(0.1) contrast(2)

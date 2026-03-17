@@ -6,6 +6,7 @@ const feedItems = [
     date: '2025',
     mp4: '/gallery-quest.mp4',
     link: 'https://liamp.uk/gallery-quest',
+    theme: 'light' as const,
   },
   {
     type: 'video',
@@ -13,6 +14,7 @@ const feedItems = [
     date: '2026',
     mp4: '/strudel.mp4',
     link: 'https://liamp.uk/strudel-player',
+    theme: 'dark' as const,
   },
   {
     type: 'video',
@@ -20,6 +22,7 @@ const feedItems = [
     date: '2026',
     mp4: '/aero.mp4',
     link: 'https://liamp.uk/aero',
+    theme: 'dark' as const,
   },
   {
     type: 'video',
@@ -27,6 +30,7 @@ const feedItems = [
     date: '2024',
     mp4: '/timescale.mp4',
     link: 'https://liamp.uk/timescale',
+    theme: 'light' as const,
   },
   {
     type: 'image',
@@ -35,6 +39,7 @@ const feedItems = [
     src: '/2048-gamepad.jpg',
     alt: '2048 Gamepad',
     link: 'https://github.com/liampuk/esp-2048',
+    theme: 'dark' as const,
   },
   {
     type: 'image',
@@ -43,6 +48,7 @@ const feedItems = [
     src: '/minikeys.jpg',
     alt: 'Minikeys',
     link: 'https://liamp.uk/minikeys',
+    theme: 'light' as const,
   },
   {
     type: 'video',
@@ -50,6 +56,7 @@ const feedItems = [
     date: '2026',
     mp4: '/webgarden.mp4',
     link: 'https://webgarden.liamp.uk',
+    theme: 'light' as const,
   },
   {
     type: 'image',
@@ -58,6 +65,7 @@ const feedItems = [
     src: '/lockedin.jpg',
     alt: 'Locked In',
     link: 'https://liamp.uk/lockin',
+    theme: 'dark' as const,
   },
   {
     type: 'image',
@@ -66,6 +74,7 @@ const feedItems = [
     src: '/2048.jpg',
     alt: '2048',
     link: 'https://liamp.uk/2048',
+    theme: 'dark' as const,
   },
 ];
 ---
@@ -76,7 +85,7 @@ const feedItems = [
       const mediaAlt = item.alt ?? item.title;
       return (
         <a href={item.link} target="_blank" rel="noopener">
-      <article class="feed-item">
+      <article class="feed-item" data-feed-theme={item.theme}>
         <div class="feed-meta">
           <h3><span>{item.title}</span><span>{item.date}</span></h3>
         </div>
@@ -138,7 +147,7 @@ const feedItems = [
     position: relative;
     cursor: pointer;
     transition: transform 0.3s cubic-bezier(.5,2,.5,.8);
-    min-height: 200px;
+    min-height: 180px;
     background: rgba(0,0,0,0.05);
     animation: feed-media-skeleton 2s ease-in-out infinite;
 
