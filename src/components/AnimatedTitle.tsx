@@ -1,4 +1,4 @@
-import { useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -45,6 +45,7 @@ function unpinH1(h1: HTMLElement) {
 
 export default function AnimatedTitle() {
   const rootRef = useRef<HTMLSpanElement>(null);
+  const preHydrationBlurRef = useRef<HTMLSpanElement>(null);
   const backgroundBlockRef = useRef<HTMLSpanElement>(null);
   const leftRef = useRef<HTMLSpanElement>(null);
   const rightRef = useRef<HTMLSpanElement>(null);
@@ -83,6 +84,17 @@ export default function AnimatedTitle() {
     if (!menuTimelineRef.current || !menuOpenRef.current) return;
     menuTimelineRef.current.reverse();
     menuOpenRef.current = false;
+  }, []);
+
+  useEffect(() => {
+    const el = preHydrationBlurRef.current;
+    if (!el) return;
+    gsap.to(el, {
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power1.out',
+      onComplete: () => el.remove(),
+    });
   }, []);
 
   useGSAP(
@@ -441,6 +453,11 @@ export default function AnimatedTitle() {
       aria-label={TITLE}
       className="relative inline-block whitespace-pre leading-none text-[#222]"
     >
+      <span
+        ref={preHydrationBlurRef}
+        aria-hidden="true"
+        className="absolute -left-8 -right-8 -top-[0.1em] h-[1.3em] backdrop-blur-[10px] rounded-[14px] pointer-events-none z-0"
+      />
       <span
         ref={backgroundBlockRef}
         className="title-background-block absolute -left-4 w-[calc(100%+32px)] top-0 h-[1em] bg-black/5 opacity-0 pointer-events-none backdrop-blur-[10px] z-0 rounded-[14px] overflow-hidden"

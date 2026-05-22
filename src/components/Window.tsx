@@ -314,6 +314,8 @@ export const Window = ({ variant }: WindowProps) => {
     gsap.set(el, { opacity: 0 });
     gsap.to(el, { opacity: 1, duration: 1, ease: 'power1.out' });
 
+    document.documentElement.classList.add('scene-ready');
+
     const placeholder = placeholderRef.current;
     if (placeholder) {
       gsap.to(placeholder, {
